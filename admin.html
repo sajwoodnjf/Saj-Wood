@@ -267,6 +267,7 @@ function showDashboard(){
   $('dashboard').style.display='block';
   $('logoutBtn').style.display='inline-block';
   loadProducts();
+  loadOrders();
 }
 
 $('loginForm').addEventListener('submit',async e=>{
@@ -293,6 +294,118 @@ $('loginForm').addEventListener('submit',async e=>{
 async function logout(){
   await db.auth.signOut();
   showLogin();
+}
+
+async function loadOrders() {
+    const box = $('orderList');
+    box.textContent = 'در حال دریافت سفارش‌ها...';
+
+    const { data: orders, error } = await db
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        box.textContent = 'خطا در دریافت سفارش‌ها: ' + error.message;
+        return;
+    }
+
+    if (!orders || orders.length === 0) {
+        box.textContent = 'هنوز سفارشی ثبت نشده است.';
+        return;
+    }
+
+    const ids = orders.map(o => o.id);
+
+    const { data: items, error: itemError } = await db
+        .from('order_items')
+        .select('*')
+        .in('order_id', ids);
+
+    if (itemError) {
+        box.textContent = 'خطا در دریافت جزئیات سفارش‌ها: ' + itemError.message;
+        return;
+    }
+
+    const statuses = {
+        new: 'جدید',
+        reviewing: 'در حال بررسی',
+        confirmed: 'تأیید شده',
+        shipped: 'ارسال شده',
+        cancelled: 'لغو شده'
+    };
+
+    box.innerHTML = orders.map(order => {
+        const orderItems = items.filter(
+            item => item.order_id === order.id
+        );
+
+        const total = orderItems.reduce(
+            (sum, item) => sum + Number(item.unit_price) * item.quantity,
+            0
+        );
+
+        return `
+            <div class="panel" style="margin-bottom:15px">
+                <h3>سفارش شماره: ${escapeHTML(order.id)}</h3>
+
+                <p>مشتری: ${escapeHTML(order.customer_name)}</p>
+                <p>شماره تماس: ${escapeHTML(order.phone)}</p>
+                <p>آدرس: ${escapeHTML(order.address || 'ثبت نشده')}</p>
+                <p>توضیحات: ${escapeHTML(order.notes || 'ندارد')}</p>
+
+                <hr>
+
+                <strong>محصولات سفارش:</strong>
+
+                ${orderItems.map(item => `
+                    <p>
+                        ${escapeHTML(item.product_name)}
+                        × ${item.quantity}
+                        | ${Number(item.unit_price).toLocaleString('fa-IR')} تومان
+                    </p>
+                `).join('')}
+
+                <h3>جمع کل: ${total.toLocaleString('fa-IR')} تومان</h3>
+
+                <p>تاریخ: ${new Date(order.created_at).toLocaleString('fa-IR')}</p>
+
+                <label>وضعیت سفارش:</label>
+
+                <select
+                    data-order-id="${escapeHTML(order.id)}"
+                    class="order-status"
+                >
+                    ${Object.entries(statuses).map(([value, label]) => `
+                        <option value="${value}"
+                            ${order.status === value ? 'selected' : ''}>
+                            ${label}
+                        </option>
+                    `).join('')}
+                </select>
+            </div>
+        `;
+    }).join('');
+
+    box.querySelectorAll('.order-status').forEach(select => {
+        select.addEventListener('change', async function() {
+            const orderId = this.dataset.orderId;
+            const newStatus = this.value;
+
+            const { error } = await db
+                .from('orders')
+                .update({ status: newStatus })
+                .eq('id', orderId);
+
+            if (error) {
+                alert('تغییر وضعیت انجام نشد: ' + error.message);
+                await loadOrders();
+                return;
+            }
+
+            alert('وضعیت سفارش تغییر کرد.');
+        });
+    });
 }
 
 async function loadProducts(){
