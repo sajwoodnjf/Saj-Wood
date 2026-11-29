@@ -302,5 +302,53 @@ function sendOrder(){
 }
 </script>
 
+  <script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const grid = document.getElementById("productsGrid");
+
+    if (!grid) return;
+
+    try {
+        const db = window.supabase.createClient(
+            window.SUPABASE_URL,
+            window.SUPABASE_ANON_KEY
+        );
+
+        const { data, error } = await db
+            .from("products")
+            .select("*")
+            .eq("active", true)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            grid.innerHTML = "<p>فعلاً محصولی برای نمایش وجود ندارد.</p>";
+            return;
+        }
+
+        grid.innerHTML = data.map(product => `
+            <div class="product">
+                <img
+                    src="${product.image_url || ''}"
+                    alt="${product.name}"
+                    style="width:100%; height:220px; object-fit:cover;"
+                >
+                <h3>${product.name}</h3>
+                <p>${product.description || ""}</p>
+                <p>قیمت: ${Number(product.price).toLocaleString("fa-IR")} تومان</p>
+                <p>موجودی: ${product.stock} ${product.unit || ""}</p>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        console.error("خطای دریافت محصولات:", error);
+        grid.innerHTML = "<p>خطا در بارگذاری محصولات. لطفاً بعداً تلاش کنید.</p>";
+    }
+});
+</script>
 </body>
 </html>
