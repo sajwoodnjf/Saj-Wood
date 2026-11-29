@@ -202,6 +202,14 @@ label{font-size:14px;font-weight:600}
         <label>توضیحات محصول</label>
         <textarea id="description" placeholder="توضیحات محصول..."></textarea>
 
+<label>دسته‌بندی محصول</label>
+<select id="category" required>
+  <option value="چوب مخصوص نبات">چوب مخصوص نبات</option>
+  <option value="میز چوبی">میز چوبی</option>
+  <option value="صندلی چوبی">صندلی چوبی</option>
+  <option value="سایر محصولات" selected>سایر محصولات</option>
+</select>
+
         <div class="grid">
           <div>
             <label>قیمت (تومان)</label>
@@ -936,16 +944,19 @@ $('productForm').addEventListener('submit',async e=>{
       imageUrl=await uploadImage(file);
     }
 
-    const product={
-      name:$('name').value.trim(),
-      description:$('description').value.trim(),
-      price:Number($('price').value),
-      wholesale_price:$('wholesalePrice').value===''?null:Number($('wholesalePrice').value),
-      stock:Number($('stock').value),
-      unit:$('unit').value.trim() || 'عدد',
-      image_url:imageUrl || null,
-      active:$('active').checked
-    };
+    
+const product={
+  name:$('name').value.trim(),
+  description:$('description').value.trim(),
+  category:$('category').value,
+  price:Number($('price').value),
+  wholesale_price:$('wholesalePrice').value===''?null:Number($('wholesalePrice').value),
+  stock:Number($('stock').value),
+  unit:$('unit').value.trim() || 'عدد',
+  image_url:imageUrl || null,
+  active:$('active').checked
+};
+
 
     const result=editingId
       ? await db.from('products').update(product).eq('id',editingId)
@@ -985,6 +996,7 @@ async function editProduct(id){
   $('wholesalePrice').value=data.wholesale_price ?? '';
   $('stock').value=data.stock ?? 0;
   $('unit').value=data.unit || 'عدد';
+  $('category').value=data.category || 'سایر محصولات';
   $('active').checked=data.active;
 
   $('image').value='';
@@ -1021,6 +1033,7 @@ function resetForm(){
   $('formTitle').textContent='افزودن محصول جدید';
   $('saveBtn').textContent='ذخیره محصول';
   $('unit').value='عدد';
+  $('category').value='سایر محصولات';
   showMessage('');
 }
 
