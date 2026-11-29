@@ -425,6 +425,156 @@ async function logout(){
 }
 
 
+function printOrderInvoice(order, orderItems, total) {
+    const printWindow = window.open('', '_blank', 'width=900,height=700');
+
+    if (!printWindow) {
+        alert('لطفاً اجازه بازشدن پنجره جدید را به مرورگر بده.');
+        return;
+    }
+
+    const rows = orderItems.map(item => `
+        <tr>
+            <td>${escapeHTML(item.product_name)}</td>
+            <td>${Number(item.quantity)}</td>
+            <td>${Number(item.unit_price).toLocaleString('fa-IR')} تومان</td>
+            <td>
+                ${(Number(item.quantity) * Number(item.unit_price))
+                    .toLocaleString('fa-IR')} تومان
+            </td>
+        </tr>
+    `).join('');
+
+    const date = new Date(order.created_at).toLocaleString('fa-IR');
+
+    printWindow.onload = function() {
+        printWindow.focus();
+        printWindow.print();
+    };
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="fa" dir="rtl">
+        <head>
+            <meta charset="UTF-8">
+            <title>فاکتور صنایع چوبی ساج</title>
+
+            <style>
+                body {
+                    font-family: Tahoma, Arial, sans-serif;
+                    padding: 35px;
+                    color: #333;
+                }
+
+                .header {
+                    text-align: center;
+                    border-bottom: 3px solid #65432e;
+                    padding-bottom: 20px;
+                    margin-bottom: 25px;
+                }
+
+                h1 {
+                    color: #65432e;
+                    margin-bottom: 5px;
+                }
+
+                .info {
+                    line-height: 2.2;
+                    margin-bottom: 25px;
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                th, td {
+                    border: 1px solid #ddd;
+                    padding: 12px;
+                    text-align: center;
+                }
+
+                th {
+                    background: #eee;
+                }
+
+                .total {
+                    margin-top: 25px;
+                    text-align: left;
+                    font-size: 20px;
+                    color: #65432e;
+                    font-weight: bold;
+                }
+
+                .footer {
+                    text-align: center;
+                    margin-top: 60px;
+                    color: #777;
+                }
+
+                @media print {
+                    body { padding: 10px; }
+                }
+            </style>
+        </head>
+
+        <body>
+
+            <div class="header">
+                <h1>صنایع چوبی ساج</h1>
+                <p>SAJ WOOD INDUSTRIES</p>
+                <h2>فاکتور سفارش مشتری</h2>
+            </div>
+
+            <div class="info">
+                <strong>شماره سفارش:</strong>
+                ${escapeHTML(order.id)}<br>
+
+                <strong>تاریخ:</strong>
+                ${date}<br>
+
+                <strong>نام مشتری:</strong>
+                ${escapeHTML(order.customer_name)}<br>
+
+                <strong>شماره تماس:</strong>
+                ${escapeHTML(order.phone)}<br>
+
+                <strong>آدرس:</strong>
+                ${escapeHTML(order.address || 'ثبت نشده')}
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>نام محصول</th>
+                        <th>تعداد</th>
+                        <th>قیمت واحد</th>
+                        <th>مبلغ کل</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${rows}
+                </tbody>
+            </table>
+
+            <div class="total">
+                مبلغ نهایی:
+                ${total.toLocaleString('fa-IR')} تومان
+            </div>
+
+            <div class="footer">
+                <p>از اعتماد شما سپاسگزاریم ❤️</p>
+                <strong>صنایع چوبی ساج</strong>
+            </div>
+
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+}
+
 async function loadOrders() {
     const box = $('orderList');
     box.textContent = 'در حال دریافت سفارش‌ها...';
@@ -600,6 +750,16 @@ async function loadOrders() {
                     `).join('')}
 
                     <h3>جمع کل: ${total.toLocaleString('fa-IR')} تومان</h3>
+                    
+<button
+    type="button"
+    class="primary print-invoice"
+    data-order-id="${escapeHTML(order.id)}"
+    style="margin:12px 0;padding:12px 20px"
+>
+    🧾 چاپ فاکتور سفارش
+</button>
+
 
                     <p>
                         تاریخ:
@@ -657,6 +817,29 @@ async function loadOrders() {
         await loadOrders();
         await loadDashboardStats();
     });
+  
+resultBox.querySelectorAll('.print-invoice').forEach(button => {
+    button.addEventListener('click', function() {
+        const orderId = this.dataset.orderId;
+
+        const order = allOrders.find(o => o.id === orderId);
+
+        if (!order) return;
+
+        const orderItems = items.filter(
+            item => item.order_id === orderId
+        );
+
+        const total = orderItems.reduce(
+            (sum, item) =>
+                sum + Number(item.unit_price) * Number(item.quantity),
+            0
+        );
+
+        printOrderInvoice(order, orderItems, total);
+    });
+});
+
 
     renderOrders();
 }
