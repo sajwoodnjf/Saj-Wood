@@ -164,7 +164,6 @@ label{font-size:14px;font-weight:600}
     </form>
     <div id="loginMessage"></div>
   </div>
-
   <div id="dashboard">
     
 <div class="stats-grid">
@@ -321,12 +320,82 @@ function showLogin(message=''){
   $('loginMessage').style.color='#a83e35';
 }
 
+async function loadDashboardStats() {
+  const numberFormat = new Intl.NumberFormat('fa-IR');
+
+  try {
+    // دریافت سفارش‌ها
+    const { data: orders, error: ordersError } = await db
+      .from('orders')
+      .select('id, status');
+
+    if (ordersError) throw ordersError;
+
+    const allOrders = orders || [];
+
+    // تعداد کل سفارش‌ها
+    document.getElementById('totalOrders').textContent =
+      numberFormat.format(allOrders.length);
+
+    // تعداد سفارش‌های جدید
+    const newCount = allOrders.filter(
+      order => order.status === 'new'
+    ).length;
+
+    document.getElementById('newOrders').textContent =
+      numberFormat.format(newCount);
+
+    // دریافت تعداد محصولات فعال
+    const { data: products, error: productsError } = await db
+      .from('products')
+      .select('id')
+      .eq('active', true);
+
+    if (productsError) throw productsError;
+
+    document.getElementById('activeProducts').textContent =
+      numberFormat.format((products || []).length);
+
+    // محاسبه فروش سفارش‌های تأییدشده و ارسال‌شده
+    const completedOrders = allOrders.filter(
+      order => ['confirmed', 'shipped'].includes(order.status)
+    );
+
+    let totalSales = 0;
+
+    if (completedOrders.length > 0) {
+      const orderIds = completedOrders.map(order => order.id);
+
+      const { data: items, error: itemsError } = await db
+        .from('order_items')
+        .select('quantity, unit_price')
+        .in('order_id', orderIds);
+
+      if (itemsError) throw itemsError;
+
+      totalSales = (items || []).reduce(
+        (sum, item) =>
+          sum + Number(item.quantity) * Number(item.unit_price),
+        0
+      );
+    }
+
+    document.getElementById('totalSales').textContent =
+      numberFormat.format(totalSales);
+
+  } catch (error) {
+    console.error('Dashboard error:', error);
+    document.getElementById('totalSales').textContent = 'خطا';
+  }
+}
+
 function showDashboard(){
   $('loginPanel').style.display='none';
   $('dashboard').style.display='block';
   $('logoutBtn').style.display='inline-block';
   loadProducts();
   loadOrders();
+  loadDashboardStats();
 }
 
 $('loginForm').addEventListener('submit',async e=>{
