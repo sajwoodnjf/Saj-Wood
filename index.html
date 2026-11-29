@@ -156,6 +156,29 @@ footer p{font-size:13px;color:#ccc;margin-top:8px}
   .hero{min-height:380px;padding:45px 7%}
   section{padding:45px 6%}
 }
+  
+.admin-login {
+  display: inline-block;
+  background: #6b422c;
+  color: white;
+  text-decoration: none;
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+.admin-login:hover {
+  background: #4b2d1d;
+}
+
+@media(max-width:600px) {
+  .admin-login {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+}
+
 </style>
 </head>
 
@@ -172,9 +195,15 @@ footer p{font-size:13px;color:#ccc;margin-top:8px}
     <a href="#about">درباره ما</a>
     <a href="#contact">تماس با ما</a>
   </nav>
+  
+  <a href="admin.html" class="admin-login">
+    ورود مدیریت
+  </a>
+
   <button class="cart" onclick="openCart()">
     سبد خرید (<span id="count">0</span>)
   </button>
+
 </header>
 
 <div class="hero" id="home">
