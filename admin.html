@@ -544,7 +544,34 @@ async function loadOrders() {
                     <h3>سفارش شماره: ${escapeHTML(order.id)}</h3>
 
                     <p>مشتری: ${escapeHTML(order.customer_name)}</p>
-                    <p>شماره تماس: ${escapeHTML(order.phone)}</p>
+                    <p>
+  شماره تماس:
+  <a href="tel:${escapeHTML(order.phone)}">
+    ${escapeHTML(order.phone)}
+  </a>
+</p>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
+
+  <a
+    href="tel:${escapeHTML(order.phone)}"
+    class="primary"
+    style="text-decoration:none;text-align:center;padding:10px 15px"
+  >
+    تماس با مشتری
+  </a>
+
+  <a
+    href="https://wa.me/${String(order.phone).replace(/\D/g, '').replace(/^0/, '98')}"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="primary"
+    style="text-decoration:none;text-align:center;padding:10px 15px;background:#218c55"
+  >
+    پیام در واتساپ
+  </a>
+
+</div>
                     <p>آدرس: ${escapeHTML(order.address || 'ثبت نشده')}</p>
                     <p>توضیحات: ${escapeHTML(order.notes || 'ندارد')}</p>
 
