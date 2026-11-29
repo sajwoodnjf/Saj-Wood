@@ -1,0 +1,477 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدیریت فروشگاه ساج</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Vazirmatn',sans-serif;
+  background:#f5f3ef;
+  color:#30251d;
+}
+header{
+  background:#30251d;
+  color:white;
+  padding:18px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+header h2{margin:0;font-size:21px}
+header small{color:#d4b58c}
+button{
+  font-family:inherit;
+  cursor:pointer;
+  border:0;
+  border-radius:7px;
+  padding:10px 17px;
+}
+.primary{background:#725035;color:white}
+.danger{background:#a83e35;color:white}
+.secondary{background:#e9e3da;color:#30251d}
+.container{max-width:1050px;margin:35px auto;padding:0 18px}
+.panel{
+  background:white;
+  padding:25px;
+  border-radius:13px;
+  box-shadow:0 4px 20px #00000009;
+  margin-bottom:22px;
+}
+h3{color:#60442e;margin-top:0}
+input,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:7px;
+  font-family:inherit;
+  font-size:14px;
+  margin:6px 0 15px;
+}
+textarea{min-height:85px;resize:vertical}
+label{font-size:14px;font-weight:600}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#dashboard,#loginPanel{display:none}
+.product{
+  border:1px solid #eee;
+  padding:15px;
+  border-radius:10px;
+  display:flex;
+  gap:15px;
+  align-items:center;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+.product img{
+  width:90px;
+  height:90px;
+  object-fit:cover;
+  border-radius:8px;
+  background:#eee;
+}
+.product-info{flex:1;min-width:160px}
+.product-info p{font-size:13px;color:#777;margin:5px 0}
+.status{font-size:12px;color:#58634a}
+#message{margin:12px 0;font-size:14px}
+#imagePreview{
+  max-width:150px;
+  max-height:120px;
+  display:none;
+  margin:8px 0;
+  border-radius:8px;
+}
+.muted{color:#888;font-size:13px}
+@media(max-width:600px){
+  .grid{grid-template-columns:1fr}
+  .panel{padding:17px}
+  header{padding:15px 5%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h2>صنایع چوبی ساج</h2>
+    <small>SAJ WOOD MANAGEMENT</small>
+  </div>
+  <button id="logoutBtn" class="secondary" style="display:none" onclick="logout()">
+    خروج از مدیریت
+  </button>
+</header>
+
+<div class="container">
+
+  <div class="panel" id="loginPanel">
+    <h3>ورود به پنل مدیریت</h3>
+    <p class="muted">برای مدیریت محصولات وارد حساب مدیر شوید.</p>
+
+    <form id="loginForm">
+      <label>ایمیل مدیر</label>
+      <input id="email" type="email" required autocomplete="username">
+
+      <label>رمز عبور</label>
+      <input id="password" type="password" required autocomplete="current-password">
+
+      <button class="primary" type="submit" id="loginBtn">
+        ورود به پنل
+      </button>
+    </form>
+    <div id="loginMessage"></div>
+  </div>
+
+  <div id="dashboard">
+
+    <div class="panel">
+      <h3 id="formTitle">افزودن محصول جدید</h3>
+
+      <form id="productForm">
+        <label>نام محصول</label>
+        <input id="name" required placeholder="مثلاً چوب مخصوص تولید نبات">
+
+        <label>توضیحات محصول</label>
+        <textarea id="description" placeholder="توضیحات محصول..."></textarea>
+
+        <div class="grid">
+          <div>
+            <label>قیمت (تومان)</label>
+            <input id="price" type="number" min="0" step="1" required>
+          </div>
+          <div>
+            <label>قیمت عمده (تومان)</label>
+            <input id="wholesalePrice" type="number" min="0" step="1">
+          </div>
+          <div>
+            <label>موجودی</label>
+            <input id="stock" type="number" min="0" step="1" value="0" required>
+          </div>
+          <div>
+            <label>واحد فروش</label>
+            <input id="unit" value="عدد" placeholder="عدد، بسته، کیلوگرم">
+          </div>
+        </div>
+
+        <label>تصویر محصول</label>
+        <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
+        <img id="imagePreview" alt="پیش‌نمایش تصویر">
+
+        <label>
+          <input id="active" type="checkbox" checked
+          style="width:auto;margin-left:7px">
+          نمایش محصول در سایت
+        </label>
+
+        <div class="actions">
+          <button class="primary" type="submit" id="saveBtn">
+            ذخیره محصول
+          </button>
+          <button class="secondary" type="button"
+          onclick="resetForm()">
+            پاک کردن فرم
+          </button>
+        </div>
+        <div id="message"></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>محصولات فروشگاه</h3>
+      <p class="muted">محصولات ثبت‌شده در پایگاه داده ساج</p>
+      <div id="productList">در حال دریافت محصولات...</div>
+    </div>
+
+  </div>
+</div>
+
+<script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const db = window.supabase.createClient(
+  window.SUPABASE_URL,
+  window.SUPABASE_ANON_KEY
+);
+
+let editingId = null;
+let currentImageUrl = '';
+
+const $ = id => document.getElementById(id);
+
+function showMessage(text, color='#58634a'){
+  $('message').textContent = text;
+  $('message').style.color = color;
+}
+
+function escapeHTML(value){
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[c]);
+}
+
+async function checkAdmin(){
+  const {data:{session}} = await db.auth.getSession();
+
+  if(!session){
+    showLogin();
+    return;
+  }
+
+  const {data,error} = await db
+    .from('admins')
+    .select('user_id')
+    .eq('user_id',session.user.id)
+    .maybeSingle();
+
+  if(error || !data){
+    await db.auth.signOut();
+    showLogin('این حساب دسترسی مدیریت ندارد.');
+    return;
+  }
+
+  showDashboard();
+}
+
+function showLogin(message=''){
+  $('loginPanel').style.display='block';
+  $('dashboard').style.display='none';
+  $('logoutBtn').style.display='none';
+  $('loginMessage').textContent=message;
+  $('loginMessage').style.color='#a83e35';
+}
+
+function showDashboard(){
+  $('loginPanel').style.display='none';
+  $('dashboard').style.display='block';
+  $('logoutBtn').style.display='inline-block';
+  loadProducts();
+}
+
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+
+  $('loginBtn').disabled=true;
+  $('loginMessage').textContent='در حال ورود...';
+
+  const {error} = await db.auth.signInWithPassword({
+    email:$('email').value.trim(),
+    password:$('password').value
+  });
+
+  $('loginBtn').disabled=false;
+
+  if(error){
+    $('loginMessage').textContent='ورود ناموفق بود. ایمیل و رمز را بررسی کنید.';
+    return;
+  }
+
+  await checkAdmin();
+});
+
+async function logout(){
+  await db.auth.signOut();
+  showLogin();
+}
+
+async function loadProducts(){
+  $('productList').textContent='در حال دریافت محصولات...';
+
+  const {data,error} = await db
+    .from('products')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    $('productList').textContent='خطا در دریافت محصولات: '+error.message;
+    return;
+  }
+
+  if(!data || data.length===0){
+    $('productList').textContent='هنوز محصولی ثبت نشده است.';
+    return;
+  }
+
+  $('productList').innerHTML=data.map(p=>`
+    <div class="product">
+      ${p.image_url
+        ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}">`
+        : '<div style="width:90px;height:90px;background:#eee;border-radius:8px"></div>'}
+      <div class="product-info">
+        <strong>${escapeHTML(p.name)}</strong>
+        <p>قیمت: ${Number(p.price).toLocaleString('fa-IR')} تومان</p>
+        <p>موجودی: ${escapeHTML(p.stock)} ${escapeHTML(p.unit)}</p>
+        <span class="status">${p.active?'فعال در سایت':'غیرفعال'}</span>
+      </div>
+      <div class="actions">
+        <button class="secondary" onclick="editProduct('${p.id}')">ویرایش</button>
+        <button class="danger" onclick="deleteProduct('${p.id}')">حذف</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+$('image').addEventListener('change',()=>{
+  const file=$('image').files[0];
+  if(!file)return;
+
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+    alert('فقط تصویر JPG، PNG یا WEBP مجاز است.');
+    $('image').value='';
+    return;
+  }
+
+  if(file.size>5*1024*1024){
+    alert('حجم تصویر نباید بیشتر از ۵ مگابایت باشد.');
+    $('image').value='';
+    return;
+  }
+
+  $('imagePreview').src=URL.createObjectURL(file);
+  $('imagePreview').style.display='block';
+});
+
+async function uploadImage(file){
+  const ext=file.type==='image/png'?'png':
+    file.type==='image/webp'?'webp':'jpg';
+
+  const path=crypto.randomUUID()+'.'+ext;
+
+  const {error}=await db.storage
+    .from('product-images')
+    .upload(path,file,{contentType:file.type});
+
+  if(error)throw error;
+
+  const {data}=db.storage
+    .from('product-images')
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+$('productForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+
+  const btn=$('saveBtn');
+  btn.disabled=true;
+  showMessage('در حال ذخیره اطلاعات...');
+
+  try{
+    let imageUrl=currentImageUrl;
+    const file=$('image').files[0];
+
+    if(file){
+      imageUrl=await uploadImage(file);
+    }
+
+    const product={
+      name:$('name').value.trim(),
+      description:$('description').value.trim(),
+      price:Number($('price').value),
+      wholesale_price:$('wholesalePrice').value===''?null:Number($('wholesalePrice').value),
+      stock:Number($('stock').value),
+      unit:$('unit').value.trim() || 'عدد',
+      image_url:imageUrl || null,
+      active:$('active').checked
+    };
+
+    const result=editingId
+      ? await db.from('products').update(product).eq('id',editingId)
+      : await db.from('products').insert(product);
+
+    if(result.error)throw result.error;
+
+    showMessage('محصول با موفقیت ذخیره شد.');
+    resetForm();
+    await loadProducts();
+
+  }catch(error){
+    showMessage('خطا: '+error.message,'#a83e35');
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+async function editProduct(id){
+  const {data,error}=await db
+    .from('products')
+    .select('*')
+    .eq('id',id)
+    .single();
+
+  if(error){
+    alert('دریافت اطلاعات محصول ناموفق بود.');
+    return;
+  }
+
+  editingId=id;
+  currentImageUrl=data.image_url || '';
+
+  $('name').value=data.name || '';
+  $('description').value=data.description || '';
+  $('price').value=data.price ?? 0;
+  $('wholesalePrice').value=data.wholesale_price ?? '';
+  $('stock').value=data.stock ?? 0;
+  $('unit').value=data.unit || 'عدد';
+  $('active').checked=data.active;
+
+  $('image').value='';
+  $('imagePreview').style.display=currentImageUrl?'block':'none';
+  if(currentImageUrl)$('imagePreview').src=currentImageUrl;
+
+  $('formTitle').textContent='ویرایش محصول';
+  $('saveBtn').textContent='ذخیره تغییرات';
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function deleteProduct(id){
+  if(!confirm('آیا از حذف این محصول مطمئن هستید؟'))return;
+
+  const {error}=await db.from('products').delete().eq('id',id);
+
+  if(error){
+    alert('حذف محصول ناموفق بود: '+error.message);
+    return;
+  }
+
+  if(editingId===id)resetForm();
+
+  await loadProducts();
+}
+
+function resetForm(){
+  editingId=null;
+  currentImageUrl='';
+  $('productForm').reset();
+  $('active').checked=true;
+  $('imagePreview').style.display='none';
+  $('formTitle').textContent='افزودن محصول جدید';
+  $('saveBtn').textContent='ذخیره محصول';
+  $('unit').value='عدد';
+  showMessage('');
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT')showLogin();
+});
+
+checkAdmin();
+</script>
+</body>
+</html>
