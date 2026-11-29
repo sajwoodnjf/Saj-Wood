@@ -561,15 +561,27 @@ async function loadOrders() {
     تماس با مشتری
   </a>
 
-  <a
-    href="https://wa.me/${String(order.phone).replace(/\D/g, '').replace(/^0/, '98')}"
+  
+<a
+    href="https://wa.me/${String(order.phone).replace(/\D/g, '').replace(/^0/, '98')}?text=${encodeURIComponent(
+        `سلام ${order.customer_name} عزیز 🌹
+
+در رابطه با سفارش شما از صنایع چوبی ساج پیام می‌دهیم.
+
+شماره سفارش: ${order.id}
+مبلغ سفارش: ${total.toLocaleString('fa-IR')} تومان
+
+از خرید شما سپاسگزاریم.
+صنایع چوبی ساج`
+    )}"
     target="_blank"
     rel="noopener noreferrer"
     class="primary"
     style="text-decoration:none;text-align:center;padding:10px 15px;background:#218c55"
-  >
-    پیام در واتساپ
-  </a>
+>
+    پیام آماده واتساپ
+</a>
+
 
 </div>
                     <p>آدرس: ${escapeHTML(order.address || 'ثبت نشده')}</p>
