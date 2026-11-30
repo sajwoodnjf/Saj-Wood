@@ -208,8 +208,8 @@ const schema = {
   "offers": {
     "@type": "Offer",
     "url": window.location.href,
-    "priceCurrency": "IRT",
-    "price": Number(data.price) * 10,
+"priceCurrency": "IRR",
+"price": Number(data.price) * 10,
     "availability": Number(data.stock) > 0
       ? "https://schema.org/InStock"
       : "https://schema.org/OutOfStock"
