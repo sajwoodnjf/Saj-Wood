@@ -615,11 +615,17 @@ document.addEventListener("DOMContentLoaded", async function () {
                 <p>${escapeHTML(product.description || "")}</p>
                 <p>قیمت: ${formatPrice(product.price)} تومان</p>
                 <p>موجودی: ${product.stock} ${escapeHTML(product.unit || "")}</p>
-                <button class="btn"
-                    data-add="${escapeHTML(product.id)}"
-                    ${product.stock <= 0 ? "disabled" : ""}>
-                    افزودن به سبد خرید
-                </button>
+                <a class="btn"
+   href="product.html?id=${encodeURIComponent(product.id)}"
+   style="display:inline-block;text-decoration:none;margin-top:8px;">
+   مشاهده جزئیات محصول
+</a>
+
+<button class="btn"
+    data-add="${escapeHTML(product.id)}"
+    ${product.stock <= 0 ? "disabled" : ""}>
+    افزودن به سبد خرید
+</button>
             </div>
         `).join("");
 
