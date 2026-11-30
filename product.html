@@ -194,6 +194,38 @@
       }
 
       document.title = data.name + " | صنایع چوبی ساج";
+      
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": data.name,
+  "image": data.image_url ? [data.image_url] : [],
+  "description": data.description || "محصول تولید و عرضه شده توسط صنایع چوبی ساج",
+  "brand": {
+    "@type": "Brand",
+    "name": "صنایع چوبی ساج"
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": window.location.href,
+    "priceCurrency": "IRT",
+    "price": Number(data.price) * 10,
+    "availability": Number(data.stock) > 0
+      ? "https://schema.org/InStock"
+      : "https://schema.org/OutOfStock"
+  }
+};
+
+const oldSchema = document.getElementById("productSchema");
+if (oldSchema) oldSchema.remove();
+
+const schemaScript = document.createElement("script");
+schemaScript.type = "application/ld+json";
+schemaScript.id = "productSchema";
+schemaScript.textContent = JSON.stringify(schema);
+
+document.head.appendChild(schemaScript);
+
       const metaDescription = document.querySelector(
   'meta[name="description"]'
 );
