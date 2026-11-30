@@ -194,6 +194,17 @@
       }
 
       document.title = data.name + " | صنایع چوبی ساج";
+      const metaDescription = document.querySelector(
+  'meta[name="description"]'
+);
+
+if (metaDescription) {
+  metaDescription.setAttribute(
+    "content",
+    (data.name + " - " + (data.description || "خرید و سفارش از صنایع چوبی ساج"))
+      .slice(0, 155)
+  );
+}
 
       const description = data.description || "برای دریافت اطلاعات بیشتر با صنایع چوبی ساج تماس بگیرید.";
 
